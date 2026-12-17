@@ -1,0 +1,233 @@
+{
+  "manifest_version": 3,
+  "name": "Noctalia Web App Theme",
+  "version": "0.4.10",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "description": "Make web apps (Slack, WhatsApp, ...) follow the current Noctalia theme: palette, light/dark, and accent.",
+  "homepage_url": "https://github.com/Kushal0924/noctalia-webapp-theme",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7WZ0hEN4e7Suyc1LQqZTJpBPr0qCU80Tq0CpeRrE7AfwY+gm7+DB+03fJ2iDVi1JqZYjGBPml0nR5OpeHXHMEBxCyLuPZBxKS3XOVXF7k4+ekfK/Nw06xLqKfMn6i7hsietNkNhHoOKkHOkhzEGEJiLZEXUHwP/5ayDc8Z76csLiHFDj263nEFJeOq2TdO5X50NYW5NjxtpTlUzcMhRVe5NzLJoMTy/u6OiUhYDeXUUpuKtzPZ2TUebN8fmxJ4l5q/C8Fjbl0ptHJkp93+jqCSzTP8ILZvC88ofzLfCs2MspX3dwse6fjFVRCnevV5JOHS1WzKuy5aalQM3dDzChbQIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://app.slack.com/*",
+    "*://web.whatsapp.com/*",
+    "*://github.com/*",
+    "*://gist.github.com/*",
+    "*://linear.app/*",
+    "*://*.linear.app/*",
+    "*://discord.com/*",
+    "*://outlook.office.com/*",
+    "*://outlook.office365.com/*",
+    "*://outlook.live.com/*",
+    "*://outlook.cloud.microsoft/*",
+    "*://app.notion.com/*",
+    "*://www.notion.so/*",
+    "*://notion.so/*",
+    "*://app.hey.com/*",
+    "*://www.youtube.com/*",
+    "*://youtube.com/*",
+    "*://m.youtube.com/*",
+    "*://studio.youtube.com/*",
+    "*://duckduckgo.com/*",
+    "*://www.duckduckgo.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://app.slack.com/*",
+        "*://web.whatsapp.com/*",
+        "*://github.com/*",
+        "*://gist.github.com/*",
+        "*://linear.app/*",
+        "*://*.linear.app/*",
+        "*://discord.com/*",
+        "*://outlook.office.com/*",
+        "*://outlook.office365.com/*",
+        "*://outlook.live.com/*",
+        "*://outlook.cloud.microsoft/*",
+        "*://app.notion.com/*",
+        "*://www.notion.so/*",
+        "*://notion.so/*",
+        "*://app.hey.com/*",
+        "*://www.youtube.com/*",
+        "*://youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://studio.youtube.com/*",
+        "*://duckduckgo.com/*",
+        "*://www.duckduckgo.com/*"
+      ],
+      "js": [
+        "inject-prefers-color-scheme.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://app.slack.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "*://web.whatsapp.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "whatsapp.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://github.com/*",
+        "*://gist.github.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "github.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://linear.app/*",
+        "*://*.linear.app/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "linear.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://discord.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "discord.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://outlook.office.com/*",
+        "*://outlook.office365.com/*",
+        "*://outlook.live.com/*",
+        "*://outlook.cloud.microsoft/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "outlook.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://app.notion.com/*",
+        "*://www.notion.so/*",
+        "*://notion.so/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "notion.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://app.hey.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "hey.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://studio.youtube.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "youtube.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://duckduckgo.com/*",
+        "*://www.duckduckgo.com/*"
+      ],
+      "js": [
+        "noctalia-colors.js",
+        "noctalia-surfaces.js",
+        "noctalia-runtime.js",
+        "duckduckgo.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "action": {
+    "default_title": "Noctalia Web App Theme",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Noctalia Web App Theme</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 0;
+      padding: 16px 20px;
+      min-width: 280px;
+    }
+    h1 { font-size: 15px; margin: 0 0 4px; }
+    p.hint { margin: 0 0 14px; opacity: 0.65; font-size: 12.5px; }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 4px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    label:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: #7aa2f7; }
+    .site { flex: 1; }
+    .host { opacity: 0.55; font-size: 12px; }
+    .grant {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+      border-radius: 8px;
+    }
+    .grant[hidden] { display: none; }
+    .grant p { margin: 0 0 8px; font-size: 12.5px; }
+    .grant button {
+      font: inherit;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+      background: color-mix(in srgb, currentColor 8%, transparent);
+      color: inherit;
+    }
+    .grant button:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+    #grant-status { margin-left: 8px; font-size: 12px; opacity: 0.75; }
+  </style>
+</head>
+<body>
+  <h1>Noctalia Web App Theme</h1>
+  <p class="hint">Choose which sites follow your noctalia theme. Changes apply
+  immediately; a disabled site fully resets on its next reload.</p>
+  <section id="grant-access" class="grant" hidden>
+    <p><strong>Firefox / Zen:</strong> site access hasn't been granted yet, so
+    the theme can't be injected into pages.</p>
+    <button id="grant-access-button" type="button">Grant site access</button>
+    <span id="grant-status" role="status"></span>
+  </section>
+  <div id="sites"></div>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Signing key that pins the extension ID — never commit it.
+crx/*.pem
+
+# Generated store-submission packages
+dist/
