@@ -149,13 +149,14 @@ side-loading, but it is not required for the unpacked install above.
 
 ### Firefox / Zen
 
-The extension is being published on Firefox Add-ons (AMO), but until it is
-approved you can side-load the self-signed XPI (or build it locally). The site
-packs, runtime, options page, and native host are shared with the Chromium
-build; `build-zen.sh` only swaps in a Firefox manifest with a fixed gecko add-on
-id (`noctalia-webapp-theme@noctalia.local`) and `background.scripts`. Build the
-XPI and place it in the Zen profile's `extensions/` directory (profile path is
-in `~/.config/zen/profiles.ini`):
+Version 0.4.10 has been submitted to
+[Firefox Add-ons (AMO)](https://addons.mozilla.org/firefox/addon/noctalia-web-app-theme/)
+and is awaiting review. Until it is published you can side-load the self-signed
+XPI (or build it locally). The site packs, runtime, options page, and native
+host are shared with the Chromium build; `build-zen.sh` only swaps in a Firefox
+manifest with a fixed gecko add-on id (`noctalia-webapp-theme@noctalia.local`)
+and `background.scripts`. Build the XPI and place it in the Zen profile's
+`extensions/` directory (profile path is in `~/.config/zen/profiles.ini`):
 
 ```bash
 ./build-zen.sh
