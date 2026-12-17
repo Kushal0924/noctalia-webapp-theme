@@ -52,8 +52,7 @@ License / attribution
 MIT licensed. Forked from omarchy-webapp-theme by Scott Jones:
 https://github.com/scottjones/omarchy-webapp-theme
 
-## Suggested store metadata
-- Chrome Web Store category: Productivity
+## Suggested AMO metadata
 - Firefox Add-ons (AMO) category: Appearance
 - Language: English
 - Homepage: https://github.com/Kushal0924/noctalia-webapp-theme
@@ -61,7 +60,7 @@ https://github.com/scottjones/omarchy-webapp-theme
 - Privacy policy: https://github.com/Kushal0924/noctalia-webapp-theme/blob/main/PRIVACY.md
 - License: MIT
 
-## Permission justifications (Chrome Web Store / AMO reviewer notes)
+## Permission justifications (AMO reviewer notes)
 - `nativeMessaging`: Connects to the locally installed
   `com.noctalia.webapp_theme` native host to receive the active palette from
   the Noctalia desktop shell. It does not contact any server.

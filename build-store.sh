@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Build store-submission ZIPs for Chrome Web Store and Firefox Add-ons (AMO).
-#
-# Output:
-#   dist/chrome/noctalia-webapp-theme-<version>-chrome.zip
+# Build distribution packages:
+#   dist/chromium/noctalia-webapp-theme-<version>-chromium-unpacked.zip
 #   dist/firefox/noctalia-webapp-theme-<version>-firefox.zip
 #
-# Chromium store builds drop the manifest `key` field: the Chrome Web Store
-# assigns its own item ID and signs the package itself. The local self-signed
-# CRX ID is documented separately in README.md.
+# The Chromium ZIP keeps the pinned manifest `key`; extract it and use
+# "Load unpacked" in a Chrome-based browser. The Firefox ZIP carries the
+# Firefox manifest for Firefox Add-ons (AMO) upload.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,38 +16,14 @@ VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vers
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-mkdir -p "$tmp/extension"
-cp -rL "$SCRIPT_DIR/extension/." "$tmp/extension/"
-rm -f "$tmp/extension/manifest.json.tmp"
+mkdir -p "$tmp/chromium" "$tmp/firefox"
+cp -rL "$SCRIPT_DIR/extension/." "$tmp/chromium/"
+cp -rL "$SCRIPT_DIR/extension/." "$tmp/firefox/"
+rm -f "$tmp/chromium/manifest.json.tmp" "$tmp/firefox/manifest.json.tmp"
 
-# Shared Chrome/Chromium store manifest: strip the development `key`.
-python3 - "$tmp/extension/manifest.json" <<'PY'
-import json, sys
-from pathlib import Path
-p = Path(sys.argv[1])
-m = json.loads(p.read_text())
-m.pop("key", None)
-p.write_text(json.dumps(m, indent=2) + "\n")
-PY
-
-mkdir -p "$DIST_DIR/chrome" "$DIST_DIR/firefox"
-CHROME_ZIP="$DIST_DIR/chrome/noctalia-webapp-theme-$VERSION-chrome.zip"
-FIREFOX_ZIP="$DIST_DIR/firefox/noctalia-webapp-theme-$VERSION-firefox.zip"
-
-python3 - "$tmp/extension" "$CHROME_ZIP" <<'PY'
-import sys, zipfile
-from pathlib import Path
-root = Path(sys.argv[1]); out = Path(sys.argv[2])
-out.parent.mkdir(parents=True, exist_ok=True)
-with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
-    for path in sorted(root.rglob("*")):
-        if path.is_file():
-            z.write(path, path.relative_to(root).as_posix())
-PY
-
-# Firefox store manifest: background.scripts, gecko id + data collection
+# Firefox Add-ons manifest: background.scripts, gecko id + data collection
 # disclosure, and no Chrome-only content-script flags.
-python3 - "$tmp/extension/manifest.json" "$GECKO_ID" <<'PY'
+python3 - "$tmp/firefox/manifest.json" "$GECKO_ID" <<'PY'
 import json, sys
 from pathlib import Path
 p = Path(sys.argv[1]); gecko_id = sys.argv[2]
@@ -68,7 +42,11 @@ for cs in m.get("content_scripts", []):
 p.write_text(json.dumps(m, indent=2) + "\n")
 PY
 
-python3 - "$tmp/extension" "$FIREFOX_ZIP" <<'PY'
+mkdir -p "$DIST_DIR/chromium" "$DIST_DIR/firefox"
+CHROMIUM_ZIP="$DIST_DIR/chromium/noctalia-webapp-theme-$VERSION-chromium-unpacked.zip"
+FIREFOX_ZIP="$DIST_DIR/firefox/noctalia-webapp-theme-$VERSION-firefox.zip"
+
+python3 - "$tmp/chromium" "$CHROMIUM_ZIP" <<'PY'
 import sys, zipfile
 from pathlib import Path
 root = Path(sys.argv[1]); out = Path(sys.argv[2])
@@ -79,5 +57,16 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
             z.write(path, path.relative_to(root).as_posix())
 PY
 
-echo "Wrote $CHROME_ZIP"
+python3 - "$tmp/firefox" "$FIREFOX_ZIP" <<'PY'
+import sys, zipfile
+from pathlib import Path
+root = Path(sys.argv[1]); out = Path(sys.argv[2])
+out.parent.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
+    for path in sorted(root.rglob("*")):
+        if path.is_file():
+            z.write(path, path.relative_to(root).as_posix())
+PY
+
+echo "Wrote $CHROMIUM_ZIP"
 echo "Wrote $FIREFOX_ZIP"

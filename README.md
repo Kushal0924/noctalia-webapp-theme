@@ -48,19 +48,20 @@ custom/community palettes and light/dark mode switches.
   with `HOST = "com.noctalia.webapp_theme"` and the `omarchy` identifiers
   renamed to `noctalia`. The toolbar/extension icons (`icon-16/32/48/128.png`)
   are rasterized from the source `extension/icon.svg`.
-- `crx/noctalia-webapp-theme.crx` — packed Chromium extension signed with the
-  local key `crx/noctalia-webapp-theme.pem` (keep that key private; it pins the
-  Chromium extension ID `akladjadkeobifolmfpgpliidmlhmjid`).
+- `crx/noctalia-webapp-theme.crx` — optional self-signed Chromium package
+  signed with the local key `crx/noctalia-webapp-theme.pem` (keep that key
+  private). The recommended Chrome-based install is the unpacked `extension/`
+  folder described below.
 - `build-zen.sh` — builds `xpi/noctalia-webapp-theme.xpi` from `extension/` with
   the Firefox/Zen manifest (`background.scripts`, fixed gecko add-on id
   `noctalia-webapp-theme@noctalia.local`, `data_collection_permissions` set to
   none, minimum Firefox 140).
 - `xpi/noctalia-webapp-theme.xpi` — packed Firefox/Zen WebExtension.
-- `build-store.sh` — builds the store-submission ZIPs under `dist/chrome/` and
-  `dist/firefox/` (with the Chrome `key` stripped and the Firefox manifest
-  configured for AMO).
-- `store/` — listing copy and 1280×800 dark/light screenshots for the browser
-  store listings.
+- `build-store.sh` — builds the Firefox Add-ons (AMO) upload ZIP under
+  `dist/firefox/` and the Chromium unpacked-extension ZIP under
+  `dist/chromium/` (keeping the pinned `key`).
+- `store/` — AMO listing copy, permission notes, and 1280×800 dark/light
+  screenshots for the Firefox Add-ons listing.
 - `LICENSE` — MIT license preserving the upstream
   [`scottjones/omarchy-webapp-theme`](https://github.com/scottjones/omarchy-webapp-theme)
   copyright notice.
@@ -113,31 +114,48 @@ The second argument is optional and defaults to
 `noctalia-webapp-theme@noctalia.local`. `./apply.sh uninstall` removes both the
 Chromium and Firefox/Zen native-messaging manifests.
 
-### Chromium
+### Chrome / Chromium / Brave / Edge / Helium (unpacked extension)
 
-The extension is side-loaded as a signed external CRX (Chromium ignores
-`--load-extension` in normal launches):
+The Chrome Web Store charges a one-time developer registration fee, so this
+project is intentionally not listed there. Install it in any Chrome-based
+browser as an unpacked extension instead:
 
-```bash
-mkdir -p "$HOME/.config/chromium/External Extensions"
-cat > "$HOME/.config/chromium/External Extensions/akladjadkeobifolmfpgpliidmlhmjid.json" <<EOF
-{
-  "external_crx": "$PWD/crx/noctalia-webapp-theme.crx",
-  "external_version": "0.4.10"
-}
-EOF
-```
+1. Clone/download this repository (or extract the release's Chromium unpacked
+   ZIP under `dist/chromium/`).
+2. Open the browser's extensions page:
+   - Chrome/Chromium/Helium: `chrome://extensions`
+   - Brave: `brave://extensions`
+   - Edge: `edge://extensions`
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the **`extension/`** folder (the folder
+   that directly contains `manifest.json`).
+5. Confirm the extension card shows the pinned ID
+   `akladjadkeobifolmfpgpliidmlhmjid`. The public `key` in
+   `extension/manifest.json` keeps that ID stable across reloads and matches the
+   ID registered by `./apply.sh install`.
+6. If you loaded an extracted ZIP with a different ID, register that ID once:
 
-Restart Chromium fully afterwards; the extension connects to the native host as
-soon as its background worker starts, and the host pushes the current palette.
+   ```bash
+   ./apply.sh install <the-extension-id> noctalia-webapp-theme@noctalia.local
+   ```
 
-### Zen (Firefox)
+The unpacked extension stays installed while Developer mode is enabled. After
+pulling repo updates, click the reload icon on the extension card and reload
+open web-app tabs; the background worker reconnects to the native host and the
+host pushes the current palette.
 
-The site packs, runtime, options page, and native host are shared with the
-Chromium build; `build-zen.sh` only swaps in a Firefox manifest with a fixed
-gecko add-on id (`noctalia-webapp-theme@noctalia.local`) and
-`background.scripts`. Build the XPI and place it in the Zen profile's
-`extensions/` directory (profile path is in `~/.config/zen/profiles.ini`):
+The optional signed CRX under `crx/` can still be used for enterprise/policy
+side-loading, but it is not required for the unpacked install above.
+
+### Firefox / Zen
+
+The extension is being published on Firefox Add-ons (AMO), but until it is
+approved you can side-load the self-signed XPI (or build it locally). The site
+packs, runtime, options page, and native host are shared with the Chromium
+build; `build-zen.sh` only swaps in a Firefox manifest with a fixed gecko add-on
+id (`noctalia-webapp-theme@noctalia.local`) and `background.scripts`. Build the
+XPI and place it in the Zen profile's `extensions/` directory (profile path is
+in `~/.config/zen/profiles.ini`):
 
 ```bash
 ./build-zen.sh
@@ -168,9 +186,9 @@ toolbar button if it isn't open, then press **Grant site access** and allow the
 prompt. After granting, reload any open web-app tabs. (Chrome/Chromium already
 grants host permissions at install, so this section stays hidden there.)
 
-To re-pack the CRX after editing `extension/` (bump `version` in
-`extension/manifest.json` and `external_version` in the JSON above so Chromium
-picks up the new build, and re-run `./build-zen.sh` for the Zen XPI):
+To optionally re-pack the CRX after editing `extension/` (bump `version` in
+`extension/manifest.json` and re-run `./build-zen.sh` / `./build-store.sh` as
+well):
 
 ```bash
 tmp=$(mktemp -d)
@@ -194,9 +212,9 @@ loads with the same pinned Chromium ID. `build-zen.sh` builds the Firefox/Zen
 XPI from the same `extension/` folder, stripping `key` and Chrome-only
 content-script flags and writing `browser_specific_settings.gecko.id`.
 
-## Public store packages
+## Distribution packages
 
-Build the store ZIPs with:
+Build the AMO upload ZIP and the Chromium unpacked ZIP with:
 
 ```bash
 ./build-store.sh
@@ -204,23 +222,18 @@ Build the store ZIPs with:
 
 Outputs:
 
-- `dist/chrome/noctalia-webapp-theme-0.4.10-chrome.zip` — Chrome Web Store
-  upload. The manifest `key` is stripped; the Chrome Web Store assigns and
-  signs its own item ID, so the store item ID differs from the self-signed CRX
-  ID `akladjadkeobifolmfpgpliidmlhmjid`. Register the native host with the
-  store item ID instead:
-
-  ```bash
-  ./apply.sh install <chrome-web-store-item-id> noctalia-webapp-theme@noctalia.local
-  ```
-
 - `dist/firefox/noctalia-webapp-theme-0.4.10-firefox.zip` — Firefox Add-ons
   (AMO) upload. It keeps the fixed Gecko add-on ID
   `noctalia-webapp-theme@noctalia.local` and declares
   `data_collection_permissions.required = ["none"]`.
+- `dist/chromium/noctalia-webapp-theme-0.4.10-chromium-unpacked.zip` — extract
+  this folder and select it with **Load unpacked** in a Chrome-based browser
+  (`manifest.json` is at the archive root and keeps the pinned `key`).
 
-Listing copy, permission justifications, and screenshot paths live in
-[`store/listing.md`](store/listing.md). The privacy policy for both listings is
+Chrome-based browsers use the unpacked `extension/` folder (see the
+**Chrome / Chromium / Brave / Edge / Helium** section above); there is no Chrome
+Web Store listing. AMO listing copy, permission notes, and screenshot paths live
+in [`store/listing.md`](store/listing.md); the privacy policy is
 [`PRIVACY.md`](PRIVACY.md).
 
 ## How updates flow
