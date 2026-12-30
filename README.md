@@ -67,6 +67,26 @@ custom/community palettes and light/dark mode switches.
   copyright notice.
 - `PRIVACY.md` — privacy policy (no data collection or network requests).
 
+## Flake
+
+This repository is a flake whose default package contains the template,
+post-hook and native-messaging host:
+
+```nix
+inputs.noctalia-webapp-theme.url = "github:Kushal0924/noctalia-webapp-theme";
+```
+
+Register it as a Noctalia user template from Home Manager, for example:
+
+```nix
+programs.noctalia.settings.theme.templates.user.noctalia-webapp-theme = {
+  input_path = "${inputs.noctalia-webapp-theme.packages.${pkgs.stdenv.hostPlatform.system}.default}/theme.json";
+  output_path = [ "$XDG_CACHE_HOME/noctalia/webapp-theme/theme.json" ];
+  post_hook = "bash '${inputs.noctalia-webapp-theme.packages.${pkgs.stdenv.hostPlatform.system}.default}/apply.sh' notify";
+  hook_async = false;
+};
+```
+
 ## Use as a user template
 
 Add a user template in Noctalia. With the NixOS/home-manager module this looks

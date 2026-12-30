@@ -3,3 +3,5 @@ crx/*.pem
 
 # Generated store-submission packages
 dist/
+
+result
