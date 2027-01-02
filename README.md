@@ -1,17 +1,22 @@
-# Noctalia Web App Theme — template
+# Pollen Web App Theme — template
 
-A Noctalia theme template (plus its small native-messaging host) that exports
-the active Noctalia palette in the envelope the web-app theme extension expects,
+A Pollen theme template (plus its small native-messaging host) that exports
+the active Pollen palette in the envelope the web-app theme extension expects,
 so Slack, WhatsApp, GitHub, Linear, Discord, Outlook, Notion, HEY, YouTube,
-and DuckDuckGo can follow your Noctalia theme and flip light/dark with it — in
+and DuckDuckGo can follow your Pollen theme and flip light/dark with it — in
 Chromium-family browsers and in Zen (Firefox).
 
-The rendered file is `$XDG_CACHE_HOME/noctalia/webapp-theme/theme.json` (usually
-`~/.cache/noctalia/webapp-theme/theme.json`):
+The browser extension keeps its historical Noctalia name, and the native-host
+identifiers retain their `noctalia` names (`com.noctalia.webapp_theme`,
+`noctalia-webapp-theme@noctalia.local`) so existing browser installs keep
+working.
+
+The rendered file is `$XDG_CACHE_HOME/pollen/webapp-theme/theme.json` (usually
+`~/.cache/pollen/webapp-theme/theme.json`):
 
 ```json
 {
-  "theme_name": "Noctalia",
+  "theme_name": "Pollen",
   "bg": "<terminal background>",
   "fg": "<terminal foreground>",
   "accent": "<primary>",
@@ -24,7 +29,7 @@ The rendered file is `$XDG_CACHE_HOME/noctalia/webapp-theme/theme.json` (usually
 }
 ```
 
-Noctalia's template engine supplies both the Material roles (`primary`,
+Pollen's template engine supplies both the Material roles (`primary`,
 `surface_container`, …) and the terminal palette (`terminal_normal_*`,
 `terminal_bright_*`, `terminal_background`, `terminal_foreground`), so the whole
 16-color ANSI palette that the site packs (status colors, syntax highlighting,
@@ -33,7 +38,7 @@ custom/community palettes and light/dark mode switches.
 
 ## Files
 
-- `theme.json` — the Noctalia template input.
+- `theme.json` — the Pollen template input.
 - `template.toml` — community-template manifest (`catalog` + `templates`).
 - `apply.sh` — post-hook (`notify`) and native-host manifest installer
   (`install <extension-id>` / `uninstall`).
@@ -76,47 +81,55 @@ post-hook and native-messaging host:
 inputs.noctalia-webapp-theme.url = "github:Kushal0924/noctalia-webapp-theme";
 ```
 
-Register it as a Noctalia user template from Home Manager, for example:
+Register it as a Pollen user template from Home Manager, for example:
 
 ```nix
-programs.noctalia.settings.theme.templates.user.noctalia-webapp-theme = {
-  input_path = "${inputs.noctalia-webapp-theme.packages.${pkgs.stdenv.hostPlatform.system}.default}/theme.json";
-  output_path = [ "$XDG_CACHE_HOME/noctalia/webapp-theme/theme.json" ];
-  post_hook = "bash '${inputs.noctalia-webapp-theme.packages.${pkgs.stdenv.hostPlatform.system}.default}/apply.sh' notify";
-  hook_async = false;
+xdg.configFile."pollen/webapp.toml".source = (pkgs.formats.toml { }).generate "pollen-webapp.toml" {
+  theme.templates.user.webapp = {
+    input_path = "${inputs.noctalia-webapp-theme.packages.${pkgs.stdenv.hostPlatform.system}.default}/theme.json";
+    output_path = "${config.xdg.cacheHome}/pollen/webapp-theme/theme.json";
+    post_hook = "bash '${inputs.noctalia-webapp-theme.packages.${pkgs.stdenv.hostPlatform.system}.default}/apply.sh' notify";
+    hook_async = false;
+  };
 };
 ```
 
 ## Use as a user template
 
-Add a user template in Noctalia. With the NixOS/home-manager module this looks
+Add a user template in Pollen. With the NixOS/home-manager module this looks
 like:
 
 ```nix
-programs.noctalia.settings.theme.templates.user.noctalia-webapp-theme = {
-  input_path = "/path/to/noctalia-webapp-theme/theme.json";
-  output_path = "$XDG_CACHE_HOME/noctalia/webapp-theme/theme.json";
-  post_hook = "bash '/path/to/noctalia-webapp-theme/apply.sh' notify";
+xdg.configFile."pollen/webapp.toml".source = (pkgs.formats.toml { }).generate "pollen-webapp.toml" {
+  theme.templates.user.webapp = {
+    input_path = "/path/to/noctalia-webapp-theme/theme.json";
+    output_path = "${config.xdg.cacheHome}/pollen/webapp-theme/theme.json";
+    post_hook = "bash '/path/to/noctalia-webapp-theme/apply.sh' notify";
+    hook_async = false;
+  };
 };
 ```
 
-Or merge into `~/.config/noctalia/config.toml`:
+Or merge into `~/.config/pollen/config.toml` (or any `~/.config/pollen/*.toml`
+fragment):
 
 ```toml
-[theme.templates.user.noctalia-webapp-theme]
+[theme.templates.user.webapp]
 input_path = "/path/to/noctalia-webapp-theme/theme.json"
-output_path = "$XDG_CACHE_HOME/noctalia/webapp-theme/theme.json"
+output_path = "$XDG_CACHE_HOME/pollen/webapp-theme/theme.json"
 post_hook = "bash '/path/to/noctalia-webapp-theme/apply.sh' notify"
+hook_async = false
 ```
 
-If you publish or vendor this directory as a Noctalia community template,
+If you publish or vendor this directory as a Pollen community template,
 `template.toml` already wires the same thing with `{{ config_dir }}`.
 
-Then apply templates once (or switch palette/mode):
+Then reload and apply templates once (or switch palette/mode):
 
 ```bash
-noctalia msg templates-apply
-cat "${XDG_CACHE_HOME:-$HOME/.cache}/noctalia/webapp-theme/theme.json"
+pollen-msg config-reload
+pollen-msg templates-apply
+cat "${XDG_CACHE_HOME:-$HOME/.cache}/pollen/webapp-theme/theme.json"
 ```
 
 ## Enable the extension and native host
@@ -194,9 +207,9 @@ user_pref("extensions.autoDisableScopes", 14);
 ```
 
 Restart Zen fully afterwards. Zen's own UI/tab chrome is still themed by
-Noctalia's `zen-browser` template; this extension themes the web apps (including
+Pollen's `zen-browser` template; this extension themes the web apps (including
 YouTube) opened inside Zen. A pidfile appearing in
-`$XDG_RUNTIME_DIR/noctalia-webapp-theme/` confirms the extension connected to
+`$XDG_RUNTIME_DIR/pollen-webapp-theme/` confirms the extension connected to
 the native host.
 
 **One-time Firefox/Zen permission grant:** Firefox treats `host_permissions` as
@@ -260,27 +273,27 @@ in [`store/listing.md`](store/listing.md); the privacy policy is
 ## How updates flow
 
 ```
-Noctalia palette / mode change
-  └─ template renders $XDG_CACHE_HOME/noctalia/webapp-theme/theme.json
+Pollen palette / mode change
+  └─ template renders $XDG_CACHE_HOME/pollen/webapp-theme/theme.json
        └─ post_hook: apply.sh notify → SIGUSR1 every pidfile in
-          $XDG_RUNTIME_DIR/noctalia-webapp-theme
+          $XDG_RUNTIME_DIR/pollen-webapp-theme
             └─ native host re-reads theme.json and pushes it to the extension
                  └─ extension background broadcasts to open web-app tabs
 ```
 
-`theme.json` is rendered with placeholder tokens left intact if Noctalia is
+`theme.json` is rendered with placeholder tokens left intact if Pollen is
 never asked to render it; the host refuses to emit a file containing `{{`, so a
 misconfigured template fails quietly instead of pushing broken JSON.
 
 ## Caveats
 
-- `selection_bg` has no terminal-selection variable in Noctalia's template
+- `selection_bg` has no terminal-selection variable in Pollen's template
   vocabulary, so it uses `surface_container_high`; the extension derives
   selected-row tints from the accent anyway.
 - Light/dark is decided by the extension from the WCAG luminance of `bg`
-  (`terminal_background`), so it switches polarity on Noctalia mode changes
+  (`terminal_background`), so it switches polarity on Pollen mode changes
   without needing a separate `{{ mode }}` field.
-- Zen's browser chrome/tabs are themed by Noctalia's `zen-browser` template;
+- Zen's browser chrome/tabs are themed by Pollen's `zen-browser` template;
   this extension adds the web-app theming layer inside Zen via
   `xpi/noctalia-webapp-theme.xpi` and `~/.mozilla/native-messaging-hosts/`.
 - Per-site setup still applies (e.g. WhatsApp “System default”, GitHub “Sync
@@ -291,13 +304,13 @@ misconfigured template fails quietly instead of pushing broken JSON.
   while the SERP runtime injects large `<style>` blocks with literal stock
   colors (`#181818`, `#eee`, `#769dff`, …). `duckduckgo.js` pins the polarity
   classes and builds an override sheet that remaps those literal colors onto
-  the active Noctalia palette (plus curated base rules for body, header,
+  the active Pollen palette (plus curated base rules for body, header,
   search, results, modules, modals and buttons), so both the homepage and SERP
   follow light/dark switches.
 - YouTube 2026 compiles its palette to build-specific hashed `--t*` custom
   properties. The `youtube.js` pack discovers those definitions/usages at
-  runtime, maps them onto the active Noctalia surfaces, and pins the page's
-  `html[dark]` attribute to the Noctalia light/dark polarity. It also remaps the
+  runtime, maps them onto the active Pollen surfaces, and pins the page's
+  `html[dark]` attribute to the Pollen light/dark polarity. It also remaps the
   full declarative token set modeled on the Catppuccin YouTube userstyle
   (`--yt-spec-*`, `--yt-sys-color-baseline--*`, search box, live chat,
   SponsorBlock, YouTube Studio `--ytcp-*`, and mobile), covers selector-painted

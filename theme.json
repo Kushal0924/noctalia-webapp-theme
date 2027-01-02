@@ -1,5 +1,5 @@
 {
-  "theme_name": "Noctalia",
+  "theme_name": "Pollen",
   "bg": "{{colors.terminal_background.default.hex}}",
   "fg": "{{colors.terminal_foreground.default.hex}}",
   "accent": "{{colors.primary.default.hex}}",

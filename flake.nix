@@ -1,5 +1,5 @@
 {
-  description = "Noctalia Web App Theme template and browser extension";
+  description = "Pollen Web App Theme template and browser extension";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -35,7 +35,7 @@
             '';
 
             meta = {
-              description = "Noctalia template and browser extension that theme web apps";
+              description = "Pollen template and browser extension that theme web apps";
               homepage = "https://github.com/Kushal0924/noctalia-webapp-theme";
               license = pkgs.lib.licenses.mit;
               platforms = pkgs.lib.platforms.linux;

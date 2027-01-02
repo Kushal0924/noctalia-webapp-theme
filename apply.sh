@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Noctalia Web App Theme — template post-hook and host registration helper.
+# Pollen Web App Theme — template post-hook and host registration helper.
 #
 # Usage:
 #   apply.sh notify
 #       Signal every running native-messaging host (SIGUSR1) so the extension
-#       repaints immediately. Called by the Noctalia template post_hook on
+#       repaints immediately. Called by the Pollen template post_hook on
 #       every palette/mode change.
 #
 #   apply.sh install <extension-id> [firefox-addon-id]
@@ -21,7 +21,7 @@
 
 set -euo pipefail
 HOST_NAME="com.noctalia.webapp_theme"
-RUNDIR="${XDG_RUNTIME_DIR:-/tmp}/noctalia-webapp-theme"
+RUNDIR="${XDG_RUNTIME_DIR:-/tmp}/pollen-webapp-theme"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 HOST_SCRIPT="$SCRIPT_DIR/native-host/noctalia-webapp-theme-host"
 HOST_TEMPLATE="$SCRIPT_DIR/native-host/com.noctalia.webapp_theme.json.template"

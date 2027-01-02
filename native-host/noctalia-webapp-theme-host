@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 
-# Native messaging host for the Noctalia Web App Theme extension.
+# Native messaging host for the Pollen Web App Theme extension.
 #
-# Noctalia's template engine renders the active palette to
-#   $XDG_CACHE_HOME/noctalia/webapp-theme/theme.json
+# Pollen's template engine renders the active palette to
+#   $XDG_CACHE_HOME/pollen/webapp-theme/theme.json
 # in the exact shape the extension expects. This host simply streams that file
 # to the browser as a length-prefixed native message.
 #
 # Like the Omarchy host it replaces, it is PUSH-ONLY: it never parses inbound
-# messages. It emits once on connect, then again whenever the Noctalia template
+# messages. It emits once on connect, then again whenever the Pollen template
 # post_hook (apply.sh notify) sends it SIGUSR1. Hosts are children of the
 # browser, so there can be one per browser/profile; each writes a pidfile under
-# $XDG_RUNTIME_DIR/noctalia-webapp-theme.
+# $XDG_RUNTIME_DIR/pollen-webapp-theme.
 
 set -uo pipefail
 
-STATE="${XDG_CACHE_HOME:-$HOME/.cache}/noctalia/webapp-theme/theme.json"
-RUNDIR="${XDG_RUNTIME_DIR:-/tmp}/noctalia-webapp-theme"
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/pollen/webapp-theme/theme.json"
+RUNDIR="${XDG_RUNTIME_DIR:-/tmp}/pollen-webapp-theme"
 PIDFILE="$RUNDIR/$$.pid"
 WATCHDOG_PID=""
 
